@@ -1,0 +1,8 @@
+Excel formulas cheat sheet (sample attachment)
+
+SUM(range)              Adds the numbers
+COUNTIFS(range, crit)   Counts rows that match
+XLOOKUP(find, in, out)  Finds a value and returns its match
+UNIQUE(range)           Lists each value once
+Ctrl+T                  Turns a range into a table
+Ctrl+Shift+L            Turns filters on or off

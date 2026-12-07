@@ -1,0 +1,107 @@
+@import "tailwindcss";
+@import "../lib/styles/tokens.css";
+
+/* Scope dark: variant strictly to .dark class rather than system media query */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-app: var(--bg-app);
+  --color-surface: var(--bg-surface);
+  --color-surface-alt: var(--bg-surface-alt);
+  --color-inset: var(--bg-inset);
+
+  --color-border-default: var(--border-default);
+  --color-border-subtle: var(--border-subtle);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-disabled: var(--text-disabled);
+
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-border: var(--primary-soft-border);
+  --color-primary-disabled: var(--primary-disabled);
+
+  --color-status-present: var(--status-present);
+  --color-status-present-bg: var(--status-present-bg);
+  --color-status-present-text: var(--status-present-text);
+
+  --color-status-late: var(--status-late);
+  --color-status-late-bg: var(--status-late-bg);
+  --color-status-late-text: var(--status-late-text);
+
+  --color-status-absent: var(--status-absent);
+  --color-status-absent-bg: var(--status-absent-bg);
+  --color-status-absent-text: var(--status-absent-text);
+
+  --color-status-leave: var(--status-leave);
+  --color-status-leave-bg: var(--status-leave-bg);
+  --color-status-leave-text: var(--status-leave-text);
+
+  --color-status-weekend: var(--status-weekend);
+  --color-status-weekend-bg: var(--status-weekend-bg);
+  --color-status-weekend-text: var(--status-weekend-text);
+
+  --color-status-holiday: var(--status-holiday);
+  --color-status-holiday-bg: var(--status-holiday-bg);
+  --color-status-holiday-text: var(--status-holiday-text);
+
+  --color-status-movement: var(--status-movement);
+  --color-status-movement-bg: var(--status-movement-bg);
+  --color-status-movement-text: var(--status-movement-text);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-dropdown: var(--shadow-dropdown);
+  --shadow-focus: var(--shadow-focus);
+}
+
+/* Custom Utilities for HRIS Design System */
+.banner-gradient {
+  background: var(--banner-grad);
+}
+
+.grad-green {
+  background: var(--grad-green);
+}
+
+.grad-blue {
+  background: var(--grad-blue);
+}
+
+.grad-purple {
+  background: var(--grad-purple);
+}
+
+.grad-orange {
+  background: var(--grad-orange);
+}
+
+/* Required field nobody has touched yet: a soft light wave travels along its border every 5 seconds */
+@keyframes attn-wave {
+  0% { background-position: 130% 0; opacity: 0; }
+  8% { opacity: 1; }
+  60% { background-position: -30% 0; opacity: 1; }
+  72%, 100% { background-position: -30% 0; opacity: 0; }
+}
+
+.attn-border {
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--primary) 90%, transparent) 50%, transparent 65%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: attn-wave 5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attn-border { animation: none; opacity: 0; }
+}

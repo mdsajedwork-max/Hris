@@ -1,0 +1,126 @@
+:root {
+  /* 1.1 Light Theme — Surfaces & Text */
+  --bg-app: #F1F5F9;
+  --bg-surface: #FFFFFF;
+  --bg-surface-alt: #F8FAFC;
+  --bg-inset: #F1F5F9;
+  --border-default: #E2E8F0;
+  --border-subtle: #EEF2F6;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #94A3B8;
+  --text-disabled: #CBD5E1;
+
+  /* 1.2 Brand (Blue theme default) */
+  --primary: #2563EB;
+  --primary-strong: #1D4ED8;
+  --primary-pressed: #1E40AF;
+  --primary-soft: #EFF6FF;
+  --primary-soft-border: #BFDBFE;
+  --primary-disabled: #93C5FD;
+  --banner-grad: linear-gradient(90deg, #1E3A8A 0%, #2563EB 100%);
+
+  /* 1.3 Semantic / Status */
+  --status-present: #10B981;
+  --status-present-bg: #D1FAE5;
+  --status-present-text: #059669;
+
+  --status-late: #F59E0B;
+  --status-late-bg: #FEF3C7;
+  --status-late-text: #B45309;
+
+  --status-absent: #EF4444;
+  --status-absent-bg: #FEE2E2;
+  --status-absent-text: #DC2626;
+
+  --status-leave: #3B82F6;
+  --status-leave-bg: #DBEAFE;
+  --status-leave-text: #1D4ED8;
+
+  --status-movement: #8B5CF6;
+  --status-movement-bg: #EDE9FE;
+  --status-movement-text: #6D28D9;
+
+  --status-weekend: #6B7280;
+  --status-weekend-bg: #F1F5F9;
+  --status-weekend-text: #64748B;
+
+  --status-holiday: #2DD4BF;
+  --status-holiday-bg: #CCFBF1;
+  --status-holiday-text: #0D9488;
+
+  --status-warning-alt: #F97316;
+  --status-warning-alt-bg: #FFEDD5;
+  --status-warning-alt-text: #C2410C;
+
+  /* 1.4 Icon-Tile Gradients */
+  --grad-green: linear-gradient(135deg, #34D399, #10B981);
+  --grad-blue: linear-gradient(135deg, #60A5FA, #3B82F6);
+  --grad-purple: linear-gradient(135deg, #A78BFA, #8B5CF6);
+  --grad-orange: linear-gradient(135deg, #FBBF24, #F59E0B);
+
+  /* 1.8 Spacing & 1.9 Radius */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* 1.10 Shadows */
+  --shadow-card: 0 1px 3px rgba(15,23,42,0.06), 0 1px 2px rgba(15,23,42,0.04);
+  --shadow-dropdown: 0 10px 30px rgba(15,23,42,0.12);
+  --shadow-focus: 0 0 0 3px rgba(37,99,235,0.25);
+
+  /* 1.12 Layout constants */
+  --sidebar-w: 268px;
+  --sidebar-collapsed-w: 72px;
+  --topbar-h: 60px;
+  /* Left amber panel width of every desk page: thinner on small laptops */
+  --desk-panel-w: 240px;
+}
+
+@media (min-width: 1280px) {
+  :root { --desk-panel-w: 288px; }
+}
+@media (min-width: 1536px) {
+  :root { --desk-panel-w: 320px; }
+}
+
+.dark {
+  /* 1.5 Dark Theme Overrides */
+  --bg-app: #0B0F17;
+  --bg-surface: #0F1420;
+  --bg-surface-alt: #141B2A;
+  --bg-inset: #131A28;
+  --border-default: #1E293B;
+  --border-subtle: #1A2332;
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #64748B;
+  --text-disabled: #334155;
+  --primary-soft: rgba(37,99,235,0.15);
+  --primary-soft-border: rgba(37,99,235,0.3);
+  --shadow-card: 0 0 0 1px #1E293B;
+  --shadow-dropdown: 0 10px 30px rgba(0,0,0,0.5);
+
+  /* Soft pill backgrounds in Dark Mode */
+  --status-present-bg: rgba(16, 185, 129, 0.15);
+  --status-present-text: #6EE7B7;
+
+  --status-late-bg: rgba(245, 158, 11, 0.15);
+  --status-late-text: #FCD34D;
+
+  --status-absent-bg: rgba(239, 68, 68, 0.15);
+  --status-absent-text: #FCA5A5;
+
+  --status-leave-bg: rgba(59, 130, 246, 0.15);
+  --status-leave-text: #93C5FD;
+
+  --status-movement-bg: rgba(139, 92, 246, 0.15);
+  --status-movement-text: #C4B5FD;
+
+  --status-weekend-bg: rgba(107, 114, 128, 0.15);
+  --status-weekend-text: #94A3B8;
+
+  --status-holiday-bg: rgba(45, 212, 191, 0.15);
+  --status-holiday-text: #5EEAD4;
+}

@@ -1,0 +1,95 @@
+/* Learning Overview chart colours, from the dataviz reference palette (validated light and dark steps).
+   Charts use these roles, never raw hex, so dark mode swaps in one place. */
+.viz {
+	/* Categorical, fixed order: department 1..6 always gets the same colour */
+	--viz-1: #2a78d6;
+	--viz-2: #eb6834;
+	--viz-3: #1baf7a;
+	--viz-4: #eda100;
+	--viz-5: #e87ba4;
+	--viz-6: #4a3aa7;
+	/* Status (never reused for series; always shown with a label) */
+	--viz-good: #0ca30c;
+	--viz-bad: #d03b3b;
+	--viz-warn: #fab219;
+	--viz-idle: #c3c2b7;
+	/* Diverging for question difficulty: hard (red) - neutral - easy (blue) */
+	--viz-low: #e34948;
+	--viz-mid: #f0efec;
+	--viz-high: #2a78d6;
+	/* Ordinal ramp for the learning journey (lightest still clears 2:1 on the surface) */
+	--viz-step-1: #86b6ef;
+	--viz-step-2: #5598e7;
+	--viz-step-3: #2a78d6;
+	--viz-step-4: #1c5cab;
+	--viz-step-5: #104281;
+	--viz-grid: #e1e0d9;
+}
+
+
+.dark .viz {
+	--viz-1: #3987e5;
+	--viz-2: #d95926;
+	--viz-3: #199e70;
+	--viz-4: #c98500;
+	--viz-5: #d55181;
+	--viz-6: #9085e9;
+	--viz-idle: #4a4a46;
+	--viz-low: #e66767;
+	--viz-mid: #383835;
+	--viz-high: #3987e5;
+	--viz-step-1: #184f95;
+	--viz-step-2: #256abf;
+	--viz-step-3: #3987e5;
+	--viz-step-4: #6da7ec;
+	--viz-step-5: #9ec5f4;
+	--viz-grid: #2c2c2a;
+}
+
+/* Matrix fill for coloured chart areas (bars, columns, funnel stages, tiles).
+   The area starts as small dots sweeping in from its bottom-right corner to the top-left, then the dots swell
+   until they merge into the solid colour. Set --dot-color on the element; --dot-delay staggers marks.
+   Without animation (reduced motion) the registered initial values already draw it solid. */
+@property --dot-r {
+	syntax: '<length>';
+	inherits: false;
+	initial-value: 6px;
+}
+@property --dot-s {
+	syntax: '<percentage>';
+	inherits: false;
+	initial-value: 160%;
+}
+.dotfill {
+	background-color: transparent;
+	background-image: radial-gradient(circle, var(--dot-color) var(--dot-r), transparent calc(var(--dot-r) + 0.75px));
+	background-size: 6px 6px;
+	background-position: center;
+	-webkit-mask-image: linear-gradient(to top left, #000 calc(var(--dot-s) - 30%), transparent var(--dot-s));
+	mask-image: linear-gradient(to top left, #000 calc(var(--dot-s) - 30%), transparent var(--dot-s));
+	animation: dotfill 1200ms cubic-bezier(0.4, 0, 0.2, 1) both;
+	animation-delay: var(--dot-delay, 0ms);
+}
+@keyframes dotfill {
+	0% {
+		--dot-r: 1px;
+		--dot-s: 0%;
+	}
+	45% {
+		--dot-r: 1.3px;
+		--dot-s: 140%;
+	}
+	60% {
+		--dot-r: 1.3px;
+		--dot-s: 160%;
+	}
+	100% {
+		--dot-r: 6px;
+		--dot-s: 160%;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.dotfill {
+		animation: none;
+	}
+}
