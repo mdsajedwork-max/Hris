@@ -46,12 +46,17 @@
 		if (!r) note = 'Saved';
 		return !r;
 	}
+	// Why Publish did not go through, shown beside the button (the top note is out of sight down here)
+	let publishErr = $state('');
 	function publish() {
 		confirming = null;
-		if (dirty && !save()) return;
+		publishErr = '';
+		// Saving first also marks the fields that block publishing
+		if (!save()) return void (publishErr = 'Fix the marked fields above, then publish.');
 		const r = cycleStore.publish(cycle.id);
-		note = r ?? 'Published. Employees can now fill their MDP.';
-		if (!r) f = copy();
+		if (r) return void ((publishErr = r === 'Fix the cycle first' ? 'Fix the marked fields above, then publish.' : r.endsWith('is still published') ? `${r}. Close it first, then publish this one.` : `${r}.`), (note = ''));
+		note = 'Published. Employees can now fill their MDP.';
+		f = copy();
 	}
 	function remove() {
 		if (!cycleStore.deleteCycle(cycle.id)) ondeleted();
@@ -197,6 +202,7 @@
 			{/if}
 		{/if}
 		<div class="ml-auto flex flex-wrap items-center gap-2">
+			{#if publishErr && !confirming}<span class="text-xs font-medium text-status-absent" role="alert">{publishErr}</span>{/if}
 			{#if confirming === 'publish'}
 				<span class="text-xs text-text-secondary">Publish {f.period} with {check.offerings.length} offerings? {check.unmapped.reduce((n, r) => n + r.count, 0)} people without a level can't take part.</span>
 				<Button variant="outline" size="sm" onclick={() => (confirming = null)}>Not yet</Button>

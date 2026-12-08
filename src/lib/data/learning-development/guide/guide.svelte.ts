@@ -5,6 +5,7 @@ import { goto } from '$app/navigation';
 import { readJson, writeJson } from '../../self-exit/storage';
 import { ldRole, type LdRole } from '../role.svelte';
 import { resetLdSample } from '../sample';
+import { cycleStore } from '../tna/cycles.svelte';
 import { assignmentStore } from '../assignments/store.svelte';
 import { demoContext, ensureJourney, prefill, type GuideCtx } from './actions';
 import { ACTS, MAP_ACTS, MAP_STEPS, STEPS, withCards, type GuideStep } from './steps';
@@ -83,6 +84,8 @@ class Guide {
 		}
 		if (!ctx) {
 			resetLdSample();
+			// A fresh start has no cycle; the guide walks through the sample one
+			cycleStore.seedSample();
 			ctx = demoContext();
 		}
 		writeJson(SEEN, true);

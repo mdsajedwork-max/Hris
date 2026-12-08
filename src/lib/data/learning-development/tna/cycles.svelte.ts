@@ -130,7 +130,16 @@ export class CycleStore {
 		this.refreshDelivery();
 	}
 
+	// A fresh start has no cycle: HR creates the first one in Setup
 	private seed() {
+		this.cycles = [];
+		this.batches = [];
+		this.mdps = [];
+		this.save();
+	}
+
+	/** The old sample: one published cycle with MDPs moved along (kept for the self-check and demos) */
+	seedSample() {
 		this.deps();
 		const today = todayIso();
 		const categories = $state.snapshot(trainingStore.categories);
@@ -145,7 +154,7 @@ export class CycleStore {
 		this.save();
 	}
 
-	/** Dev simulator: back to the sample cycle and MDPs */
+	/** Dev simulator: back to a fresh start with no cycle */
 	reset() {
 		this.seed();
 		this.ready = true;
@@ -449,7 +458,12 @@ export class CycleStore {
 			c.log = [...(c.log ?? []), { at: nowIso(), by: 'Dev simulator', action }];
 			this.save();
 		};
-		if (d === 1 && c.status === 'draft') return this.publish(id, true);
+		if (d === 1 && c.status === 'draft') {
+			// Only one cycle is published at a time: the simulator closes the open one rather than stopping
+			const other = this.published;
+			if (other) Object.assign(other, { status: 'closed', closedAt: nowIso(), log: [...(other.log ?? []), { at: nowIso(), by: 'Dev simulator', action: `Closed ${other.period}` }] });
+			return this.publish(id, true);
+		}
 		if (d === 1 && c.status === 'published') {
 			if (today < c.closes) c.closes = today;
 			return this.closeCycle(id, today);

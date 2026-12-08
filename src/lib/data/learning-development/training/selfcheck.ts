@@ -1465,6 +1465,7 @@ export function demo() {
 			cycleStore.ensure();
 			// The earlier cycle tests saved their state under the same key: start from the sample, as the guide would
 			resetLdSample();
+			cycleStore.seedSample();
 			const gx = demoContext(T0);
 			assert(!!gx, 'the sample has an employee with a draft MDP and a supervisor for the guide');
 			if (gx) {
@@ -1522,8 +1523,10 @@ export function demo() {
 				}
 				assert(!!busiestBoard(gx), 'the leaderboard step finds a course of the employee’s to show');
 				resetLdSample();
+				assert(!cycleStore.cycles.length && !cycleStore.mdps.length, 'the reset starts with no cycle and no MDP');
+				cycleStore.seedSample();
 				const again = demoContext(T0);
-				assert(!!cycleStore.published && !!again && cycleStore.mdps.find((m) => m.id === again.mdpId)?.status === 'draft', 'the reset brings back a published cycle with a draft MDP');
+				assert(!!cycleStore.published && !!again && cycleStore.mdps.find((m) => m.id === again.mdpId)?.status === 'draft', 'the sample brings back a published cycle with a draft MDP');
 				// Dev simulator: the cycle moves on and back (Published -> Closed -> Published -> Draft -> Published)
 				const pc = cycleStore.published!;
 				const moves = ([1, -1, -1, 1] as const).map((d) => [cycleStore.devStep(pc.id, d, T0), pc.status]);

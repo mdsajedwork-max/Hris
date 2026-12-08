@@ -7,7 +7,7 @@
 	import { Minus, SlidersHorizontal } from '@lucide/svelte';
 	import { trainingStore as store } from '$lib/data/learning-development/training/store.svelte';
 	import { cycleStore } from '$lib/data/learning-development/tna/cycles.svelte';
-	import { resolve } from '$lib/data/learning-development/tna/workspace';
+	import { landing, resolve } from '$lib/data/learning-development/tna/workspace';
 	import { guide } from '$lib/data/learning-development/guide/guide.svelte';
 	import LangToggle from './guide/LangToggle.svelte';
 	import { STATUS_LABEL, type TrainingStatus } from '$lib/data/learning-development/training/types';
@@ -29,7 +29,25 @@
 	const CYCLE_LABEL = { draft: 'Draft · Setup', published: 'Published · Collect', closed: 'Closed · Plan and deliver' } as const;
 	const cAt = $derived(cycle ? CYCLE_ORDER.indexOf(cycle.status) : -1);
 	let cycleErr = $state('');
-	const moveCycle = (d: 1 | -1) => (cycleErr = (cycle && cycleStore.devStep(cycle.id, d)) || '');
+	// A move that works opens the TNA page where the cycle's new stage is worked on (Setup, HR review, Calendar)
+	function moveCycle(d: 1 | -1) {
+		if (!cycle) return;
+		const c = cycle;
+		cycleErr = cycleStore.devStep(c.id, d) || '';
+		if (!cycleErr) goto(`/learning-development/tna?cycle=${c.id}&view=${landing(c)}`);
+	}
+
+	// Wipes every saved change in this browser (all modules) and reloads, so the sample data seeds fresh
+	let resetting = $state(false);
+	function resetAll() {
+		try {
+			localStorage.clear();
+			sessionStorage.clear();
+		} catch {
+			/* storage blocked: nothing saved to clear */
+		}
+		location.assign('/learning-development/learn');
+	}
 
 	const btn = 'rounded px-2 py-1 font-semibold text-primary hover:bg-primary-soft disabled:text-text-muted disabled:hover:bg-transparent';
 	const tag = 'w-14 px-1 text-[11px] font-semibold uppercase tracking-wide text-text-muted';
@@ -77,6 +95,18 @@
 			<span class="flex-1"></span>
 			<button type="button" class={btn} onclick={() => ((open = false), guide.start())}>Play guide</button>
 			<button type="button" class={btn} onclick={() => ((open = false), goto('/learning-development-map?expand=all&tour=1'))}>Map tour</button>
+		</div>
+
+		<div class="flex items-center gap-2 border-t border-border-default pt-2">
+			<span class={tag}>Data</span>
+			{#if resetting}
+				<span class="min-w-0 flex-1 text-[11px] text-text-secondary">Clear all saved changes in every module?</span>
+				<button type="button" class={btn} onclick={() => (resetting = false)}>Cancel</button>
+				<button type="button" class="rounded px-2 py-1 font-semibold text-status-absent hover:bg-inset" onclick={resetAll}>Reset</button>
+			{:else}
+				<span class="min-w-0 flex-1 text-[11px] text-text-muted">Start over with fresh sample data</span>
+				<button type="button" class={btn} onclick={() => (resetting = true)}>Reset data</button>
+			{/if}
 		</div>
 	{/if}
 </div>
