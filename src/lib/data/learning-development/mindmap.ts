@@ -28,15 +28,29 @@ const ROOT = node('root', 'Learning & Development', [
 					dec('Is a TNA cycle open for me?', 'System', [
 						out('No: "No TNA cycle is open"'),
 						act('Start MDP', 'Learner', [
-							act('Pick trainings per category', 'Learner'),
+							sys('Shows my level, cluster and courses done in 5 years'),
+							act('Pick trainings per category', 'Learner', [
+								part('Common by level · Functional by cluster · Leadership'),
+								act('Propose an Additional training', 'Learner', [], 'Title, type and why it is needed')
+							]),
 							act('Submit', 'Learner', [
 								dec('Supervisor review', 'Supervisor', [
 									out('Returned: change and submit again'),
-									dec('HR review', 'HR', [out('Approved: plan fixed, print'), out('Rejected')])
+									act('Approve, reject or swap lines', 'Supervisor'),
+									act('Approve and send to HR', 'Supervisor', [sys('Late reviews escalate to the next manager')]),
+									dec('HR review', 'HR', [
+										act('Approve or defer each line', 'HR'),
+										dec('Additional training?', 'HR', [out('Map to a catalogue course'), out('Keep as a new course'), out('Decline with a reason')]),
+										out('Returned by HR'),
+										sys('Approved: plan locked + enrolled', [], 'Enrolled in each catalogue course on the plan')
+									])
 								])
 							])
 						])
-					])
+					]),
+					part('Team MDPs (supervisors)', [part('Waiting for you · Escalated to you'), act('Nominate a direct report', 'Supervisor', [], 'Starts an MDP for someone who has none')]),
+					act('Print my plan', 'Learner'),
+					act('Review a completed training', 'Supervisor', [], 'Once, from 30 days after completion: applied, rating, comment')
 				],
 				'Management Development Plan for the TNA cycle'
 			),
@@ -99,9 +113,23 @@ const ROOT = node('root', 'Learning & Development', [
 	panel(
 		'Teach',
 		[
-			page('My Teaching', [part('Trainings I teach'), part('Content gaps to fix'), part('Results to verify')]),
-			page('Teaching Analytics', [part('Overview / People of my courses')]),
+			page(
+				'My Teaching',
+				[
+					part('Trainings I teach', [
+						part('Card: status, completion, score, rating'),
+						act('Manage course content', 'Trainer', [sys('Opens the course editor on Content')], 'Add modules, lessons, quizzes, assignments and the final test'),
+						act('Attendance (live trainings)', 'Trainer'),
+						act('Course analytics', 'Trainer')
+					]),
+					part('Needs you', [part('Content gaps to fix'), part('Results to verify')]),
+					act('New training', 'Trainer')
+				],
+				'Also shown to the Super Admin'
+			),
+			page('Teaching Analytics', [part('KPIs: learners, completion, pass rate, rating, hours'), part('Tabs: Overview · People · Assessments')]),
 			page('Submissions', [
+				part('Waiting · Graded'),
 				act('Open a submission', 'Trainer', [
 					dec('Grade', 'Trainer', [out('Pass: counts toward completion'), out('Fail'), out('Return: learner resubmits')])
 				])
@@ -129,13 +157,16 @@ const ROOT = node('root', 'Learning & Development', [
 						dec('Content complete?', 'System', [out('No: Publish blocked'), act('Publish & invite', 'L&D Admin', [sys('People enrolled, invitations sent, progress records made')])])
 					])
 				]),
+				part('Need you: drafts and content gaps'),
+				part('Filter: category · E-learning · Live'),
 				part('Course page: content outline, learners, rules, history'),
+				part('Recordings for live sessions'),
 				part('Categories & trainers')
 			]),
 			page('Enrollment', [
 				part('Requests tab', [dec('Approve or reject', 'L&D Admin', [sys('Approved join: enrolled'), out('Rejected with reason')])]),
 				part('Invitations tab', [act('Remind not started', 'L&D Admin')]),
-				part('Participants tab', [act('Mark attendance', 'Trainer or Admin', [sys('Progress from attendance')])]),
+				part('Participants tab', [act('Mark attendance', 'Trainer or Admin', [sys('Progress from attendance')]), part('Hours report')]),
 				act('Invite people', 'L&D Admin', [dec('Already in it?', 'System', [out('Yes: skipped'), sys('No: enrolled + invitation batch')])])
 			]),
 			page('Certificates', [
@@ -145,15 +176,56 @@ const ROOT = node('root', 'Learning & Development', [
 					dec('Release or reject', 'L&D Admin', [sys('Released: issued'), out('Rejected with a reason')]),
 					act('Release all', 'L&D Admin')
 				]),
-				part('Issued tab', [part('Search + filter register'), act('Open a certificate', 'L&D Admin')]),
-				part('Reports, Templates, Verify tabs')
+				part('Issued tab', [part('Search + filter register'), act('Open a certificate', 'L&D Admin'), act('Revoke with a reason', 'L&D Admin')]),
+				part('Reports tab: issued, downloads, revoked'),
+				part('Templates tab: certificate design'),
+				part('Verify tab: check a certificate code')
 			]),
-			page('Library', [act('Add item + audience', 'L&D Admin', [sys('Shows in learners’ Explore → Materials')])]),
-			page('Training Needs Analysis', [
-				act('Open a cycle', 'HR', [sys('Learners see the MDP banner'), sys('MDPs flow: learner → supervisor → HR'), act('Batch approved needs into trainings', 'HR')])
+			page('Library', [
+				part('Categories'),
+				act('Add item + audience', 'L&D Admin', [
+					dec('Publish now?', 'L&D Admin', [out('Kept as a draft'), sys('Shows in learners’ Explore → Materials')])
+				], 'Everyone, or chosen departments, designations or categories')
 			]),
-			page('Learners', [part('Learner profiles')]),
-			page('Engagement', [part('Rewards + redemptions'), part('FAQ'), part('Circulars'), part('Quotes')])
+			page(
+				'Training Needs Analysis',
+				[
+					part('Master data', [
+						part('Levels: designations to Top · Mid · Junior'),
+						part('Clusters: who sees which Functional training'),
+						part('Course & training lister', [act('Edit the catalogue as a draft', 'HR'), act('Publish the lister', 'HR')])
+					]),
+					part('Cycles', [
+						part('All cycles'),
+						act('Create a cycle', 'HR', [sys('Starts as a Draft')], 'After a data reset there is none: create the first'),
+						part('Setup stage', [
+							act('Set dates, budget, category rules, eligibility', 'HR'),
+							sys('Pre-check: people with no level, supervisor or cluster', [], 'Informs; does not stop publishing'),
+							sys('Offerings preview from the published lister', [], 'Live while Draft'),
+							dec('Publish the cycle?', 'HR', [
+								out('Another cycle is published: close it first'),
+								out('Fields missing: fix, then publish'),
+								sys('Published: offerings frozen, MDPs open', [], 'Later catalogue edits no longer change this cycle')
+							])
+						]),
+						part('Collect stage', [
+							part('HR review queue'),
+							part('MDP roster', [act('Start an MDP on someone’s behalf', 'HR'), act('Reassign supervisor or override status', 'HR', [], 'With a reason in the log')]),
+							part('TNA dashboard'),
+							part('Demand by course'),
+							act('Close the cycle', 'HR', [], 'From its close date')
+						]),
+						part('Plan stage', [
+							part('Calendar: budget allocation'),
+							act('Build batches from approved demand', 'HR', [sys('Minimum batch size; extras wait on a waitlist'), sys('Lines become Scheduled')])
+						]),
+						part('Deliver stage', [sys('Lines become Completed or No-show', [], 'From the training’s attendance and progress'), act('Record actual costs', 'HR')])
+					])
+				],
+				'One page: master data, then each cycle’s Setup → Collect → Plan → Deliver'
+			),
+			page('Learners', [part('Filter: department · enrolled or not'), act('Open a learner profile', 'L&D Admin', [part('Courses, progress, certificates, MDPs')])], 'Admins only'),
+			page('Engagement', [part('Rewards + redemptions'), part('FAQ'), part('Circulars'), part('Quotes')], 'Each with an audience: departments, designations, categories')
 		],
 		'L&D Admins'
 	)
@@ -233,6 +305,23 @@ const TARGETS: Record<string, [string?, string?]> = {
 	'Manage / Certificates': ['certificates'],
 	Library: ['knowledge-library'],
 	'Training Needs Analysis': ['tna'],
+	'Master data': ['tna?view=level'],
+	'Levels: designations to Top · Mid · Junior': ['tna?view=level'],
+	'Clusters: who sees which Functional training': ['tna?view=cluster'],
+	'Course & training lister': ['tna?view=lister'],
+	'All cycles': ['tna?view=cycles'],
+	'Setup stage': ['tna?view=setup'],
+	'Collect stage': ['tna?view=review'],
+	'HR review queue': ['tna?view=review'],
+	'MDP roster': ['tna?view=mdps'],
+	'TNA dashboard': ['tna?view=dashboard'],
+	'Demand by course': ['tna?view=demand'],
+	'Plan stage': ['tna?view=plan'],
+	'Calendar: budget allocation': ['tna?view=calendar'],
+	'Deliver stage': ['tna?view=delivery'],
+	'Print my plan': ['learn/mdp/print'],
+	'Course analytics': ['teach/analytics'],
+	'New training': ['create-plan-training/create'],
 	Learners: ['people'],
 	Engagement: ['engagement']
 };
@@ -259,9 +348,15 @@ const HANDOVERS: [string, string, string][] = [
 	['Add item + audience', 'Materials (library, favorites)', 'Learners see it'],
 	['Circulars', 'Notices', 'Learners see it'],
 	['FAQ', 'Help (FAQ)', 'Learners see it'],
-	['Learners see the MDP banner', 'Is a TNA cycle open for me?', 'MDP opens'],
-	['Approved: plan fixed, print', 'Batch approved needs into trainings', 'Feeds HR’s batching'],
-	['Batch approved needs into trainings', 'Create course / live training', 'Becomes a training']
+	['Published: offerings frozen, MDPs open', 'Is a TNA cycle open for me?', 'Learners see the MDP banner'],
+	['Publish the lister', 'Offerings preview from the published lister', 'Next cycles offer from it'],
+	['Approve and send to HR', 'HR review queue', 'Waits in HR review'],
+	['Approved: plan locked + enrolled', 'Courses & Trainings / Courses tab', 'Its courses show for the learner'],
+	['Approved: plan locked + enrolled', 'Build batches from approved demand', 'Counts as approved demand'],
+	['Build batches from approved demand', 'Create course / live training', 'Becomes a training'],
+	['Mark attendance', 'Lines become Completed or No-show', 'Feeds TNA delivery'],
+	['Lines become Completed or No-show', 'Review a completed training', 'Supervisor reviews after 30 days'],
+	['Manage course content', 'Content + Final test steps', 'Same course editor']
 ];
 
 /** What the shared MindMap draws: the tree with targets and demo states filled in, and the hand-overs between flows */

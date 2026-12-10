@@ -135,7 +135,13 @@ export const TOPICS: Record<string, string[]> = {
 	invite: ['invitation', 'invite'],
 	books: ['library', 'knowledge'],
 	needs: ['training needs', 'tna'],
-	skills: ['skill', 'competenc', 'tna']
+	skills: ['skill', 'competenc', 'tna'],
+	cycle: ['cycle', 'tna', 'setup'],
+	budget: ['budget', 'calendar', 'cost'],
+	batch: ['batch', 'plan', 'waitlist'],
+	plan: ['mdp', 'plan', 'batch'],
+	catalogue: ['lister', 'catalogue', 'course'],
+	supervisor: ['supervisor', 'team mdp', 'nominate']
 };
 
 /** Rough English stem, so "resigning", "resigned" and "resignation" share "resign" */
